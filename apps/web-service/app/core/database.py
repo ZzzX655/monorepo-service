@@ -13,8 +13,12 @@ class Engine(metaclass=SingletonMeta):
             "pool_pre_ping": True,  # 每次连接前检查是否存活
             "echo": False,  # 是否打印 SQL 日志
         }
-        engine = create_async_engine(
-            f"postgresql+asyncpg://{db_settings.user}:{db_settings.password}@{db_settings.host}:{db_settings.port}/{db_settings.name}", **config)
+        dsn = (
+            "postgresql+asyncpg://"
+            f"{db_settings.user}:{db_settings.password}"
+            f"@{db_settings.host}:{db_settings.port}/{db_settings.name}"
+        )
+        engine = create_async_engine(dsn, **config)
 
         return engine
 
@@ -27,6 +31,6 @@ class SessionFactory(metaclass=SingletonMeta):
             engine,
             class_=AsyncSession,  # 明确指定使用异步 Session
             expire_on_commit=False,
-            autoflush=True
+            autoflush=True,
         )
         return session_factory

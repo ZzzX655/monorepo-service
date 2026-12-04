@@ -1,0 +1,8 @@
+[[index]]
+name = "joaquinzhou-lemon"
+url = "https://cnb:bfTHydcurfk21540Ax6fpzj7Tpe@pypi.cnb.cool/joaquinzhou/lemon/-/packages/simple"
+default = true
+
+[[index]]
+name = "tuna"
+url = "https://pypi.tuna.tsinghua.edu.cn/simple"

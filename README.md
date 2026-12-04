@@ -86,7 +86,7 @@ docker run -d ^
 ```bash
 docker run -d ^
   --name pgadmin4 ^
-  -e PGADMIN_DEFAULT_EMAIL=718094130@qq.com ^
+  -e PGADMIN_DEFAULT_EMAIL=admin@qq.com ^
   -e PGADMIN_DEFAULT_PASSWORD=123123 ^
   -p 5050:80 ^
   dpage/pgadmin4

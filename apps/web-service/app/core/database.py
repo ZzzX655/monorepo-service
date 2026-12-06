@@ -34,3 +34,8 @@ class SessionFactory(metaclass=SingletonMeta):
             autoflush=True,
         )
         return session_factory
+
+
+async def get_db():
+    async with SessionFactory().begin() as session:
+        yield session

@@ -6,19 +6,25 @@ dev-windows:
 	set "PYTHONDONTWRITEBYTECODE=1" && uv run --package web-service fastapi dev apps/web-service/app/main.py --port 8081
 
 test:
-	uv run pytest apps/web-service/test/unit/ apps/web-service/test/integration/ -q --cov=app --cov-report=term-missing --cov-fail-under=80
+	COVERAGE_FILE=.coverage.duyi ^
+	  uv run pytest packages/duyi-utils/test/ -q ^
+	    --cov=duyi_utils --cov-report=html:htmlcov/duyi-utils --cov-fail-under=80 && ^
+	COVERAGE_FILE=.coverage.web ^
+	  uv run pytest apps/web-service/test/unit/ apps/web-service/test/integration/ -q ^
+	    --cov=app --cov-report=html:htmlcov/web-service --cov-fail-under=80
 
 test-unit:
-	uv run pytest apps/web-service/test/unit/ -q
+	uv run pytest packages/duyi-utils/test/unit/ apps/web-service/test/unit/ -q
 
 test-integration:
-	uv run pytest apps/web-service/test/integration/ -q
+	uv run pytest packages/duyi-utils/test/integration/ apps/web-service/test/integration/ -q
 
 test-e2e:
 	uv run pytest apps/web-service/test/e2e/ -q
 
 test-smoke:
-	uv run pytest apps/web-service/test/unit/ apps/web-service/test/integration/ apps/web-service/test/e2e/ -q -m smoke
+	uv run pytest apps/web-service/test/e2e/ -q -m smoke
+	uv run pytest packages/duyi-utils/test/ apps/web-service/test/unit/ apps/web-service/test/integration/ -q -m smoke
 
 dev:
 	export PYTHONDONTWRITEBYTECODE=1; \

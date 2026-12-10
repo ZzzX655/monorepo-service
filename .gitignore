@@ -9,6 +9,7 @@ __pycache__
 
 # env
 .env
+.env.test
 
 # frontend
 node_modules

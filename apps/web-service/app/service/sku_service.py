@@ -32,6 +32,7 @@ class SkuService(BaseService):
                 original_exception=e,
             ) from e
         await self.db.refresh(sku)
+        await self.db.commit()
         return SkuResponse.model_validate(sku)
 
     async def get_sku(self, sku_id: int) -> SkuResponse | None:
@@ -68,6 +69,7 @@ class SkuService(BaseService):
                 original_exception=e,
             ) from e
         await self.db.refresh(sku)
+        await self.db.commit()
         return SkuResponse.model_validate(sku)
 
     async def delete_sku(self, sku_id: int) -> bool:
@@ -77,6 +79,7 @@ class SkuService(BaseService):
             return False
         await self.db.delete(sku)
         await self.db.flush()
+        await self.db.commit()
         return True
 
     async def update_stock(self, sku_id: int, quantity: int) -> SkuResponse | None:
@@ -87,6 +90,7 @@ class SkuService(BaseService):
         sku.stock = quantity
         await self.db.flush()
         await self.db.refresh(sku)
+        await self.db.commit()
         return SkuResponse.model_validate(sku)
 
     async def _get_sku_orm(self, sku_id: int) -> Sku | None:

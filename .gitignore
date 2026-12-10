@@ -2,6 +2,7 @@
 
 # temp
 /temp
+/tmp
 
 # cache
 __pycache__
@@ -22,3 +23,7 @@ build/
 
 # db
 .db
+
+# test
+.coverage
+htmlcov/

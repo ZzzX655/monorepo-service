@@ -18,6 +18,7 @@ class CategoryService(BaseService):
         self.db.add(category)
         await self.db.flush()
         await self.db.refresh(category)
+        await self.db.commit()
         return CategoryResponse.model_validate(category)
 
     async def get_category(self, category_id: int) -> CategoryDetailResponse | None:
@@ -44,9 +45,11 @@ class CategoryService(BaseService):
 
         offset = (page - 1) * page_size
         result = await self.db.execute(
-            select(Category).offset(offset).limit(page_size).order_by(Category.id.asc())
+            select(Category).offset(offset).limit(
+                page_size).order_by(Category.id.asc())
         )
-        items = [CategoryResponse.model_validate(c) for c in result.scalars().all()]
+        items = [CategoryResponse.model_validate(
+            c) for c in result.scalars().all()]
 
         return PageResult(items=items, total=total or 0, page=page, page_size=page_size)
 
@@ -64,6 +67,7 @@ class CategoryService(BaseService):
 
         await self.db.flush()
         await self.db.refresh(category)
+        await self.db.commit()
         return CategoryResponse.model_validate(category)
 
     async def delete_category(self, category_id: int) -> bool:
@@ -73,6 +77,7 @@ class CategoryService(BaseService):
             return False
         await self.db.delete(category)
         await self.db.flush()
+        await self.db.commit()
         return True
 
     async def _get_category_orm(self, category_id: int) -> Category | None:

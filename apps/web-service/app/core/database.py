@@ -37,5 +37,10 @@ class SessionFactory(metaclass=SingletonMeta):
 
 
 async def get_db():
-    async with SessionFactory().begin() as session:
-        yield session
+    session_factory = SessionFactory()
+    async with session_factory() as session:
+        try:
+            yield session
+        except Exception:
+            await session.rollback()
+            raise

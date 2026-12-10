@@ -1,4 +1,7 @@
-from fastapi import FastAPI
+from app.api.skus import router as sku_router
+from app.api.categories import router as category_router
+from app.api.products import router as product_router
+from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException
 from app.core.config import common_settings, web_settings
@@ -27,9 +30,6 @@ app.add_exception_handler(Exception, exception_handler)
 
 
 # 注册路由
-from app.api.products import router as product_router
-from app.api.categories import router as category_router
-from app.api.skus import router as sku_router
 
 app.include_router(product_router)
 app.include_router(category_router)

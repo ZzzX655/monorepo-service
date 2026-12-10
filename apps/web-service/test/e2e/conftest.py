@@ -1,3 +1,6 @@
+import psycopg2
+import pytest
+
 import asyncio
 import os
 import time
@@ -6,12 +9,14 @@ from pathlib import Path
 from contextlib import contextmanager
 
 # ─── 必须在任何 app 导入之前设置环境变量 ───
+from dotenv import load_dotenv
 
-os.environ.setdefault("DB_NAME", "duyi_test_db")
-from app.core.config import db_settings
+load_dotenv(Path(__file__).resolve().parent.parent.parent.parent.parent / ".env.test")
+os.environ["web_db_name"] = "duyi_e2e_test_db"
+from app.core.config import DatabaseSettings
 
-import pytest
-import psycopg2
+db_settings = DatabaseSettings()
+
 
 TEST_SERVER_PORT = "18000"
 

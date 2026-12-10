@@ -1,18 +1,23 @@
+from sqlalchemy.pool import NullPool
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy import text
+from httpx import ASGITransport, AsyncClient
+import psycopg2
+import pytest
+from pathlib import Path
 import asyncio
 import os
+
+from dotenv import load_dotenv
+
+load_dotenv(Path(__file__).resolve().parent.parent.parent.parent.parent / ".env.test")
+
+os.environ["WEB_DB_NAME"] = "duyi_integration_test_db"
+from app.core.config import DatabaseSettings
+
+db_settings = DatabaseSettings()
 from contextlib import contextmanager
 from pathlib import Path
-
-os.environ["DB_NAME"] = "duyi_integration_test_db"
-
-from app.core.config import db_settings
-
-import pytest
-import psycopg2
-from httpx import ASGITransport, AsyncClient
-from sqlalchemy import text
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
-from sqlalchemy.pool import NullPool
 
 DB_URL = f"postgresql+asyncpg://{db_settings.user}:{db_settings.password}@{db_settings.host}:{db_settings.port}/{db_settings.name}"
 
@@ -86,9 +91,13 @@ async def db_session():
 
     async with engine.begin() as conn:
         for table in reversed(Base.metadata.sorted_tables):
-            await conn.execute(text(f'TRUNCATE TABLE "{table.name}" RESTART IDENTITY CASCADE'))
+            await conn.execute(
+                text(f'TRUNCATE TABLE "{table.name}" RESTART IDENTITY CASCADE')
+            )
 
-    session_factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+    session_factory = async_sessionmaker(
+        engine, class_=AsyncSession, expire_on_commit=False
+    )
     async with session_factory() as session:
         yield session
 

@@ -6,12 +6,8 @@ dev-windows:
 	set "PYTHONDONTWRITEBYTECODE=1" && uv run --package web-service fastapi dev apps/web-service/app/main.py --port 8081
 
 test:
-	COVERAGE_FILE=.coverage.duyi ^
-	  uv run pytest packages/duyi-utils/test/ -q ^
-	    --cov=duyi_utils --cov-report=html:htmlcov/duyi-utils --cov-fail-under=80 && ^
-	COVERAGE_FILE=.coverage.web ^
-	  uv run pytest apps/web-service/test/unit/ apps/web-service/test/integration/ -q ^
-	    --cov=app --cov-report=html:htmlcov/web-service --cov-fail-under=80
+	set "COVERAGE_FILE=.coverage.duyi" && uv run pytest packages/duyi-utils/test/ -q --cov=duyi_utils --cov-report=html:htmlcov/duyi-utils --cov-fail-under=80 ^
+	set "COVERAGE_FILE=.coverage.web" && uv run pytest apps/web-service/test/unit/ apps/web-service/test/integration/ -q --cov=app --cov-report=html:htmlcov/web-service --cov-fail-under=80
 
 test-unit:
 	uv run pytest packages/duyi-utils/test/unit/ apps/web-service/test/unit/ -q

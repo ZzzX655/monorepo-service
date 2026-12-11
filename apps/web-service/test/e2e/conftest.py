@@ -22,6 +22,8 @@ db_settings = DatabaseSettings()
 
 TEST_SERVER_PORT = "18000"
 
+__SKIP_CLEANUP_TABLES = ["settinggroup", "setting"]
+
 _server_process: subprocess.Popen | None = None
 _log_file = None
 
@@ -191,6 +193,11 @@ async def cleanup_db(async_client):
 
     async with engine.begin() as conn:
         for table in reversed(Base.metadata.sorted_tables):
+            if table.name in __SKIP_CLEANUP_TABLES:
+                continue
+            await conn.execute(
+                text(f"TRUNCATE TABLE {table.name} RESTART IDENTITY CASCADE")
+            )
             await conn.execute(
                 text(f'TRUNCATE TABLE "{table.name}" RESTART IDENTITY CASCADE')
             )

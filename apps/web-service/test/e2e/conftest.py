@@ -3,6 +3,8 @@ import pytest
 
 import asyncio
 import os
+import socket
+import sys
 import time
 import subprocess
 from pathlib import Path
@@ -42,8 +44,22 @@ def _create_cur():
         conn.close()
 
 
+def _assert_port_free():
+    """端口被占用时直接报错，避免请求打到残留的旧服务上（表现为莫名其妙的 404）"""
+    with socket.socket() as sock:
+        try:
+            sock.bind(("127.0.0.1", int(TEST_SERVER_PORT)))
+        except OSError:
+            raise RuntimeError(
+                f"端口 {TEST_SERVER_PORT} 已被占用，通常是上次测试残留的 fastapi dev 进程。"
+                + f"请先清理后重试：netstat -ano | findstr :{TEST_SERVER_PORT}，"
+                + "再对查到的 PID 执行 taskkill /PID <pid> /T /F"
+            )
+
+
 def _start_server():
     global _server_process, _log_file
+    _assert_port_free()
     tmp_dir = Path(__file__).resolve().parent.parent.parent.parent.parent / "tmp"
     tmp_dir.mkdir(exist_ok=True)
     _log_file = open(tmp_dir / "test_server.log", "w")
@@ -79,8 +95,20 @@ def _start_server():
 def _stop_server():
     global _server_process, _log_file
     if _server_process is not None:
-        _server_process.terminate()
-        _server_process.wait(timeout=10)
+        if sys.platform == "win32":
+            # uv/fastapi dev 会额外派生 reloader 与 server 子进程，
+            # terminate() 只杀掉直接子进程，端口会被孙进程继续持有，必须杀进程树
+            _ = subprocess.run(
+                ["taskkill", "/F", "/T", "/PID", str(_server_process.pid)],
+                capture_output=True,
+            )
+        else:
+            _server_process.terminate()
+        try:
+            _server_process.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            _server_process.kill()
+            _server_process.wait(timeout=10)
         _server_process = None
     if _log_file is not None:
         _log_file.close()

@@ -10,14 +10,18 @@ class SkuCreate(BaseModel):
     stock: int = Field(default=0, ge=0, description="库存")
     attrs: dict[str, Any] = Field(description="规格属性")
     image_url: str = Field(min_length=1, description="图片URL")
+    image_key: str = Field(min_length=1, description="图片Key")
 
 
 class SkuUpdate(BaseModel):
-    sku_code: str | None = Field(default=None, min_length=1, max_length=50, description="SKU编码")
+    sku_code: str | None = Field(
+        default=None, min_length=1, max_length=50, description="SKU编码"
+    )
     price: Decimal | None = Field(default=None, ge=0, description="价格")
     stock: int | None = Field(default=None, ge=0, description="库存")
     attrs: dict[str, Any] | None = Field(default=None, description="规格属性")
     image_url: str | None = Field(default=None, min_length=1, description="图片URL")
+    image_key: str | None = Field(default=None, min_length=1, description="图片Key")
 
 
 class SkuResponse(BaseModel):
@@ -28,5 +32,6 @@ class SkuResponse(BaseModel):
     stock: int
     attrs: dict[str, Any]
     image_url: str
+    image_key: str
 
     model_config = {"from_attributes": True}

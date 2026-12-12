@@ -3,6 +3,7 @@ from httpx import AsyncClient
 
 
 PRODUCTS_URL = "/api/products"
+IMAGE_KEY = "uploads/2025/01/01/test.jpg"
 
 
 def _sku_url(product_id: int) -> str:
@@ -31,6 +32,7 @@ class TestCreateSku:
                 "stock": 100,
                 "attrs": {"color": "红色", "size": "L"},
                 "image_url": "https://example.com/img.jpg",
+                "image_key": IMAGE_KEY,
             },
         )
         assert response.status_code == 201
@@ -65,6 +67,7 @@ class TestListSkus:
                     "price": "99.99",
                     "attrs": {"color": "默认"},
                     "image_url": "https://example.com/img.jpg",
+                    "image_key": IMAGE_KEY,
                 },
             )
 
@@ -84,6 +87,7 @@ class TestGetSku:
                 "price": "99.99",
                 "attrs": {"color": "红"},
                 "image_url": "https://example.com/img.jpg",
+                "image_key": IMAGE_KEY,
             },
         )
         sku_id = sku.json()["data"]["id"]
@@ -106,6 +110,7 @@ class TestUpdateSku:
                 "price": "10.00",
                 "attrs": {"color": "默认"},
                 "image_url": "https://example.com/img.jpg",
+                "image_key": IMAGE_KEY,
             },
         )
         sku_id = sku.json()["data"]["id"]
@@ -131,6 +136,7 @@ class TestDeleteSku:
                 "price": "99.99",
                 "attrs": {"color": "默认"},
                 "image_url": "https://example.com/img.jpg",
+                "image_key": IMAGE_KEY,
             },
         )
         sku_id = sku.json()["data"]["id"]
@@ -151,6 +157,7 @@ class TestUpdateStock:
                 "stock": 10,
                 "attrs": {"color": "默认"},
                 "image_url": "https://example.com/img.jpg",
+                "image_key": IMAGE_KEY,
             },
         )
         sku_id = sku.json()["data"]["id"]

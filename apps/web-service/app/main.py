@@ -1,5 +1,10 @@
+import logging
+
 from contextlib import asynccontextmanager
 from collections.abc import AsyncIterator
+
+logging.getLogger("uvicorn.error").disabled = True
+logging.getLogger("uvicorn.access").disabled = True
 
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
@@ -11,6 +16,11 @@ from app.exception.handler.docs import generate_error_docs
 from app.exception.handler.handlers import exception_handler
 from app.core.openapi import setup_openapi
 from app.service.setting_service import SettingService
+
+from app.core.logger.log_record import setup_logging, LogRecord
+
+# 初始化日志系统
+setup_logging()
 
 
 @asynccontextmanager
@@ -49,9 +59,11 @@ from app.api.categories import router as category_router
 from app.api.skus import router as sku_router
 from app.api.settings import router as settings_router
 from app.api.upload import router as upload_router
+from app.api.auth import router as auth_router
 
 app.include_router(product_router)
 app.include_router(category_router)
 app.include_router(sku_router)
 app.include_router(settings_router)
 app.include_router(upload_router)
+app.include_router(auth_router)

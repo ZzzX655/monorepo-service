@@ -6,6 +6,8 @@ from pydantic import ValidationError
 from app.schema.product import SkuBrief
 from app.schema.sku import SkuCreate, SkuResponse, SkuUpdate
 
+IMAGE_KEY = "uploads/2025/01/01/test.jpg"
+
 
 class TestSkuBrief:
     def test_from_attributes_config(self):
@@ -29,11 +31,14 @@ class TestSkuCreate:
             stock=100,
             attrs={"color": "red", "size": "XL"},
             image_url="https://img.example.com/1.jpg",
+            image_key=IMAGE_KEY,
         )
         assert s.sku_code == "SKU-001"
         assert s.price == Decimal("199.99")
         assert s.stock == 100
         assert s.attrs == {"color": "red", "size": "XL"}
+        assert s.image_url == "https://img.example.com/1.jpg"
+        assert s.image_key == IMAGE_KEY
 
     def test_default_stock_is_zero(self):
         s = SkuCreate(
@@ -41,6 +46,7 @@ class TestSkuCreate:
             price=Decimal("10"),
             attrs={},
             image_url="http://x",
+            image_key=IMAGE_KEY,
         )
         assert s.stock == 0
 
@@ -51,6 +57,7 @@ class TestSkuCreate:
                 price=Decimal("-0.01"),
                 attrs={},
                 image_url="http://x",
+                image_key=IMAGE_KEY,
             )
         assert "greater than or equal to 0" in str(exc.value)
 
@@ -62,31 +69,72 @@ class TestSkuCreate:
                 stock=-1,
                 attrs={},
                 image_url="http://x",
+                image_key=IMAGE_KEY,
             )
         assert "greater than or equal to 0" in str(exc.value)
 
     def test_missing_sku_code_fails(self):
         with pytest.raises(ValidationError):
-            SkuCreate(price=Decimal("10"), attrs={}, image_url="http://x")  # pyright: ignore[reportCallIssue]
+            SkuCreate(
+                price=Decimal("10"), attrs={}, image_url="http://x", image_key=IMAGE_KEY
+            )  # pyright: ignore[reportCallIssue]
 
     def test_missing_attrs_fails(self):
         with pytest.raises(ValidationError):
-            SkuCreate(sku_code="S", price=Decimal("10"), image_url="http://x")  # pyright: ignore[reportCallIssue]
+            SkuCreate(
+                sku_code="S", price=Decimal("10"), image_url="http://x", image_key=IMAGE_KEY
+            )  # pyright: ignore[reportCallIssue]
 
     def test_missing_price_fails(self):
         with pytest.raises(ValidationError):
-            SkuCreate(sku_code="S", attrs={}, image_url="http://x")  # pyright: ignore[reportCallIssue]
+            SkuCreate(
+                sku_code="S", attrs={}, image_url="http://x", image_key=IMAGE_KEY
+            )  # pyright: ignore[reportCallIssue]
+
+    def test_missing_image_key_fails(self):
+        with pytest.raises(ValidationError):
+            SkuCreate(
+                sku_code="S", price=Decimal("10"), attrs={}, image_url="http://x"
+            )  # pyright: ignore[reportCallIssue]
 
     def test_empty_sku_code_fails(self):
         with pytest.raises(ValidationError):
-            SkuCreate(sku_code="", price=Decimal("10"), attrs={}, image_url="http://x")  # pyright: ignore[reportCallIssue]
+            SkuCreate(
+                sku_code="",
+                price=Decimal("10"),
+                attrs={},
+                image_url="http://x",
+                image_key=IMAGE_KEY,
+            )
 
     def test_sku_code_too_long_fails(self):
         with pytest.raises(ValidationError):
-            SkuCreate(sku_code="x" * 51, price=Decimal("10"), attrs={}, image_url="http://x")  # pyright: ignore[reportCallIssue]
+            SkuCreate(
+                sku_code="x" * 51,
+                price=Decimal("10"),
+                attrs={},
+                image_url="http://x",
+                image_key=IMAGE_KEY,
+            )
+
+    def test_empty_image_key_fails(self):
+        with pytest.raises(ValidationError):
+            SkuCreate(
+                sku_code="S",
+                price=Decimal("10"),
+                attrs={},
+                image_url="http://x",
+                image_key="",
+            )
 
     def test_zero_price_is_valid(self):
-        s = SkuCreate(sku_code="S", price=Decimal("0"), attrs={}, image_url="http://x")
+        s = SkuCreate(
+            sku_code="S",
+            price=Decimal("0"),
+            attrs={},
+            image_url="http://x",
+            image_key=IMAGE_KEY,
+        )
         assert s.price == Decimal("0")
 
     def test_attrs_accepts_arbitrary_dict(self):
@@ -95,6 +143,7 @@ class TestSkuCreate:
             price=Decimal("10"),
             attrs={"material": "cotton", "weight": 200, "tags": ["a", "b"]},
             image_url="http://x",
+            image_key=IMAGE_KEY,
         )
         assert s.attrs["material"] == "cotton"
         assert s.attrs["weight"] == 200
@@ -109,6 +158,7 @@ class TestSkuUpdate:
         assert s.stock is None
         assert s.attrs is None
         assert s.image_url is None
+        assert s.image_key is None
 
     def test_partial_update_price_only(self):
         s = SkuUpdate(price=Decimal("88.88"))
@@ -132,5 +182,6 @@ class TestSkuResponse:
         r = SkuResponse(
             id=1, product_id=100, sku_code="SKU001",
             price=Decimal("99"), stock=10, attrs={}, image_url="http://x",
+            image_key=IMAGE_KEY,
         )
         assert r.product_id == 100

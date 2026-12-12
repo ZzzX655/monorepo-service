@@ -23,5 +23,6 @@ class Sku(Base, IDMixin):
     stock: Mapped[int] = mapped_column(default=0)
     attrs: Mapped[dict[Any, Any]] = mapped_column(JSONB)
     image_url: Mapped[str] = mapped_column(String)
+    image_key: Mapped[str] = mapped_column(String)
 
     product: Mapped["Product"] = relationship(back_populates="skus")

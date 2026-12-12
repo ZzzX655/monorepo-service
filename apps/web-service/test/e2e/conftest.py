@@ -14,7 +14,7 @@ from contextlib import contextmanager
 from dotenv import load_dotenv
 
 load_dotenv(Path(__file__).resolve().parent.parent.parent.parent.parent / ".env.test")
-os.environ["web_db_name"] = "duyi_e2e_test_db"
+os.environ["WEB_DB_NAME"] = "duyi_e2e_test_db"
 from app.core.config import DatabaseSettings
 
 db_settings = DatabaseSettings()
@@ -22,7 +22,7 @@ db_settings = DatabaseSettings()
 
 TEST_SERVER_PORT = "18000"
 
-__SKIP_CLEANUP_TABLES = ["settinggroup", "setting"]
+_SKIP_CLEANUP_TABLES = {"settinggroup", "setting"}
 
 _server_process: subprocess.Popen | None = None
 _log_file = None
@@ -156,6 +156,28 @@ def pytest_sessionfinish(session, exitstatus):
         cur.execute(f"DROP DATABASE IF EXISTS {db_settings.name}")
 
 
+REGISTER_URL = "/api/auth/register"
+LOGIN_URL = "/api/auth/login"
+
+
+async def _register_and_login(client) -> str:
+    await client.post(
+        REGISTER_URL,
+        json={"username": "e2etestuser", "password": "test123456"},
+    )
+    resp = await client.post(
+        LOGIN_URL,
+        json={"username": "e2etestuser", "password": "test123456"},
+    )
+    return resp.json()["data"]["access_token"]
+
+
+@pytest.fixture
+async def auth_headers(async_client):
+    token = await _register_and_login(async_client)
+    return {"Authorization": f"Bearer {token}"}
+
+
 @pytest.fixture(scope="session")
 def event_loop():
     loop = asyncio.new_event_loop()
@@ -193,11 +215,8 @@ async def cleanup_db(async_client):
 
     async with engine.begin() as conn:
         for table in reversed(Base.metadata.sorted_tables):
-            if table.name in __SKIP_CLEANUP_TABLES:
+            if table.name in _SKIP_CLEANUP_TABLES:
                 continue
-            await conn.execute(
-                text(f"TRUNCATE TABLE {table.name} RESTART IDENTITY CASCADE")
-            )
             await conn.execute(
                 text(f'TRUNCATE TABLE "{table.name}" RESTART IDENTITY CASCADE')
             )

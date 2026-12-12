@@ -10,15 +10,13 @@ from duyi_utils.upload.aliyun import AliyunOSSConfig, AliyunOSSUploader
 from app.exception.upload import UploadException
 from app.model.setting import Setting
 from app.model.setting_group import SettingGroup
+from app.service.base import BaseService
 
 
-class UploadService:
-
-    def __init__(self, db: AsyncSession):
-        self._db = db
+class UploadService(BaseService):
 
     async def _get_oss_settings(self) -> dict[str, str]:
-        result = await self._db.execute(
+        result = await self.db.execute(
             select(SettingGroup)
             .options(selectinload(SettingGroup.settings))
             .where(SettingGroup.key == "aliyun_oss")
@@ -72,3 +70,17 @@ class UploadService:
 
         credentials["bucket_domain"] = bucket_domain
         return credentials
+
+    async def delete_object(self, key: str | None) -> None:
+        if key is None:
+            return
+        oss_settings = await self._get_oss_settings()
+        config = AliyunOSSConfig(
+            access_key_id=oss_settings["oss_access_key_id"],
+            access_key_secret=oss_settings["oss_access_key_secret"],
+            bucket_name=oss_settings["oss_bucket_name"],
+            endpoint=oss_settings["oss_endpoint"],
+            mime_types=list(IMAGE_MIME.values()),
+        )
+        uploader = AliyunOSSUploader(config)
+        await uploader.delete(key)

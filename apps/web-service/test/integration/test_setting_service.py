@@ -1,6 +1,8 @@
 import pytest
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.model.setting import Setting
 from app.schema.setting import SettingUpdateItem
 from app.service.setting_service import SettingService, SETTINGS_DTO
 
@@ -93,3 +95,19 @@ class TestUpdateSettings:
         )
         assert len(result) == 1
         assert result[0].value == ""
+
+    async def test_update_is_committed(self, db_session: AsyncSession):
+        """更新必须落库，用另一条连接能读到新值"""
+        svc = await self._init_and_get_svc(db_session)
+
+        await svc.update_settings(
+            [SettingUpdateItem(key="oss_endpoint", value="persisted-value")]
+        )
+
+        async with AsyncSession(
+            bind=db_session.bind, expire_on_commit=False
+        ) as other_session:
+            value = await other_session.scalar(
+                select(Setting.value).where(Setting.key == "oss_endpoint")
+            )
+            assert value == "persisted-value"

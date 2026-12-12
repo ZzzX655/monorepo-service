@@ -119,3 +119,21 @@ async def async_client(db_session):
         yield client
 
     app.dependency_overrides.clear()
+
+
+REGISTER_URL = "/api/auth/register"
+LOGIN_URL = "/api/auth/login"
+
+
+@pytest.fixture
+async def auth_headers(async_client):
+    await async_client.post(
+        REGISTER_URL,
+        json={"username": "integrationuser", "password": "test123456"},
+    )
+    resp = await async_client.post(
+        LOGIN_URL,
+        json={"username": "integrationuser", "password": "test123456"},
+    )
+    token = resp.json()["data"]["access_token"]
+    return {"Authorization": f"Bearer {token}"}

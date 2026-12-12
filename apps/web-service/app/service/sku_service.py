@@ -1,10 +1,11 @@
-from sqlalchemy import exc as sa_exc, select
+from sqlalchemy import exc as sa_exc, select, func
 
 from app.model.product import Product
 from app.model.sku import Sku
 from app.schema.sku import SkuCreate, SkuResponse, SkuUpdate
 from app.service.base import BaseService
 from app.exception.database import DatabaseException
+from app.service.upload_service import UploadService
 
 
 class SkuService(BaseService):
@@ -21,6 +22,7 @@ class SkuService(BaseService):
             stock=data.stock,
             attrs=data.attrs,
             image_url=data.image_url,
+            image_key=data.image_key,
         )
         self.db.add(sku)
         try:
@@ -50,11 +52,19 @@ class SkuService(BaseService):
         result = await self.db.execute(stmt)
         return [SkuResponse.model_validate(s) for s in result.scalars().all()]
 
+    async def get_image_key_refer_len(self, image_key: str | None) -> int:
+        """查询sku列表中引用image_key的sku数量"""
+        stmt = select(func.count()).select_from(Sku).where(Sku.image_key == image_key)
+        return await self.db.scalar(stmt) or 0
+
     async def update_sku(self, sku_id: int, data: SkuUpdate) -> SkuResponse | None:
         """更新SKU信息，仅更新传入的字段"""
         sku = await self._get_sku_orm(sku_id)
+
         if sku is None:
             return None
+
+        old_image_key = sku.image_key
 
         update_data = data.model_dump(exclude_unset=True)
         for key, value in update_data.items():
@@ -70,6 +80,14 @@ class SkuService(BaseService):
             ) from e
         await self.db.refresh(sku)
         await self.db.commit()
+        if old_image_key and old_image_key != sku.image_key:
+            image_key_refer_len = await self.get_image_key_refer_len(old_image_key)
+            if image_key_refer_len == 0:
+                try:
+                    await UploadService(self.db).delete_object(old_image_key)
+                except Exception:
+                    # OSS 删除失败不应影响更新结果，记录告警即可
+                    pass
         return SkuResponse.model_validate(sku)
 
     async def delete_sku(self, sku_id: int) -> bool:

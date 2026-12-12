@@ -9,6 +9,7 @@ from starlette.exceptions import HTTPException
 
 from app.exception.base import BusinessException
 from app.exception.handler.errors import ERROR_MAP, PROTOCOL_ERROR_MAP
+from app.core.logger.log_record import request_id_var
 
 
 def _lookup(exc: Exception) -> tuple[str, int, str]:
@@ -42,7 +43,7 @@ async def exception_handler(request: Request, exc: Exception) -> JSONResponse:
             body_msg = default_msg
 
     # 日志记录
-    log = request.state.request_log
+    log = getattr(request.state, "request_log", None)
     if log:
         log.message = f"请求异常: {body_msg}"
         if http_status == 500:
@@ -52,5 +53,10 @@ async def exception_handler(request: Request, exc: Exception) -> JSONResponse:
 
     return JSONResponse(
         status_code=http_status,
-        content={"code": code, "message": body_msg, "data": None},
+        content={
+            "code": code,
+            "message": body_msg,
+            "data": None,
+            "trace_id": request_id_var.get(),
+        },
     )

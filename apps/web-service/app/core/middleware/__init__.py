@@ -2,9 +2,14 @@ import inspect
 
 from fastapi import FastAPI
 
-from app.core.middleware import response, process_time, cors
+from app.core.middleware import response, process_time, cors, logging
 
-MIDDLEWARES = [cors.MIDDLEWARE, process_time.MIDDLEWARE, response.MIDDLEWARE]
+MIDDLEWARES = [
+    cors.MIDDLEWARE,
+    process_time.MIDDLEWARE,
+    response.MIDDLEWARE,
+    logging.MIDDLEWARE,
+]
 
 
 def register_middleware(app: FastAPI) -> None:

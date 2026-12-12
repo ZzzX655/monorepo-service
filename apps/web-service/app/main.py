@@ -28,6 +28,9 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     async with SessionFactory().begin() as session:
         await SettingService(session).initialize()
     yield
+    from app.core.database import Engine
+
+    await Engine().dispose()
 
 
 app = FastAPI(

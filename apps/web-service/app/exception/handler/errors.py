@@ -16,8 +16,8 @@ ERROR_MAP: dict[type, tuple[str, int, str]] = {
     DatabaseException: ("422002", 422, "数据验证错误"),
     NotFoundException: ("404001", 404, "资源不存在"),
     UploadException: ("422003", 422, "上传数据验证错误"),
+    AiException: ("422004", 422, "AI异常"),
     AuthException: ("401001", 401, "认证失败"),
-    AiException: ("500002", 500, "AI服务异常"),
     Exception: ("500001", 500, "服务器内部错误"),
 }
 

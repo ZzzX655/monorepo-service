@@ -70,7 +70,7 @@ dism.exe /online /enable-feature /featurename:Microsoft-Windows-Subsystem-Linux 
 
 ## 安装docker-desktop
 
-## 运行pg16 & pgadmin
+## 运行pg16 & pgadmin & web-service
 
 ```bash
 docker run -d ^
@@ -90,4 +90,29 @@ docker run -d ^
   -e PGADMIN_DEFAULT_PASSWORD=123123 ^
   -p 5050:80 ^
   dpage/pgadmin4
+```
+
+```bash
+docker network create service-net
+docker network connect service-net pg16
+
+docker run -d --name web-service \
+ --network service-net \
+ -p 9090:8080 \
+ -e WEB_APP_NAME=web服务 \
+ -e WEB_CORS_ORIGINS='*' \
+ -e WEB_CORS_EXPOSE_HEADERS=X-Process-Time \
+ -e WEB_JWT_SECRET_KEY=8f7e1a2b3c4d5e6f7a8b9c0d1e2f3a4b \
+ -e WEB_DB_HOST=pg16 \
+ -e WEB_DB_PORT=5432 \
+ -e WEB_DB_NAME=web_db \
+ -e WEB_DB_USER=admin \
+ -e WEB_DB_PASSWORD=123123 \
+ -e LOG_LEVEL=DEBUG \
+ -e LOG_SLOW_QUERY_THRESHOLD=200 \
+ --restart unless-stopped \
+ --memory=512m \
+ --cpus=1 \
+ web-service:latest
+
 ```

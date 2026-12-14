@@ -9,7 +9,6 @@ ENV UV_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple
 COPY pyproject.toml uv.lock ./
 COPY packages/duyi-utils ./packages/duyi-utils
 COPY apps/web-service ./apps/web-service
-COPY .env ./
 
 RUN uv sync --frozen --no-dev --no-editable --all-packages
 

@@ -12,7 +12,7 @@ from starlette.exceptions import HTTPException
 from app.core.logger.log_record import setup_logging, LogRecord
 from app.core.middleware import register_middleware
 from app.core.config import common_settings, log_settings, web_settings
-from app.core.database import get_session_factory
+from app.core.database import SessionFactory
 from app.exception.handler.docs import generate_error_docs
 from app.exception.handler.handlers import exception_handler
 from app.core.openapi import setup_openapi
@@ -24,7 +24,7 @@ setup_logging()
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
-    async with get_session_factory().begin() as session:
+    async with SessionFactory().begin() as session:
         await SettingService(session).initialize()
     yield
 

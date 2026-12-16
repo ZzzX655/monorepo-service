@@ -3,7 +3,7 @@ logLevel: INFO
 
 image:
   repository: crpi-qmu1ytc4g3sirunx-vpc.cn-hangzhou.personal.cr.aliyuncs.com/joaquinzhou-web/web-service
-  tag: 0.1.0
+  tag: 0.1.1
   pullPolicy: IfNotPresent
 
 imagePullSecrets:

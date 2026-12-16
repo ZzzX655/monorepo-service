@@ -1,9 +1,9 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: duyi-service-config
+  name: web-service-config
   labels:
-    app: duyi-service
+    app: web-service
 data:
   ENVIRONMENT: { { .Values.environment | quote } }
   LOG_LEVEL: { { .Values.logLevel | quote } }

@@ -1,0 +1,24 @@
+environment: production
+logLevel: INFO
+
+image:
+  repository: crpi-qmu1ytc4g3sirunx-vpc.cn-hangzhou.personal.cr.aliyuncs.com/joaquinzhou-web/web-service
+  tag: 0.1.0
+  pullPolicy: IfNotPresent
+
+imagePullSecrets:
+  - name: acr-registry-secret
+
+db:
+  host: pgm-bp14t0isf36z8794.rwlb.rds.aliyuncs.com
+  port: "5432"
+  name: web_db
+  user: joaquinzhou
+
+log:
+  project: k8s-log-c3997f324bf31420bb16f9d5ea5f71b1b
+  logstore: joaquinzhou-web-service-store
+
+secret:
+  dbPassword: ""
+  jwtSecretKey: ""

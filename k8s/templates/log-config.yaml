@@ -1,13 +1,13 @@
 apiVersion: log.alibabacloud.com/v1alpha1
 kind: AliyunLogConfig
 metadata:
-  name: { { .Values.log.logstore } }
+  name: {{ .Values.log.logstore }}
 spec:
-  project: { { .Values.log.project } }
-  logstore: { { .Values.log.logstore } }
+  project: {{ .Values.log.project }}
+  logstore: {{ .Values.log.logstore }}
   logtailConfig:
     inputType: plugin
-    configName: { { .Values.log.logstore } }
+    configName: {{ .Values.log.logstore }}
     inputDetail:
       plugin:
         inputs:

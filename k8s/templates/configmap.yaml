@@ -5,9 +5,9 @@ metadata:
   labels:
     app: web-service
 data:
-  ENVIRONMENT: { { .Values.environment | quote } }
-  LOG_LEVEL: { { .Values.logLevel | quote } }
-  WEB_DB_HOST: { { .Values.db.host | quote } }
-  WEB_DB_PORT: { { .Values.db.port | quote } }
-  WEB_DB_NAME: { { .Values.db.name | quote } }
-  WEB_DB_USER: { { .Values.db.user | quote } }
+  ENVIRONMENT: {{ .Values.environment | quote }}
+  LOG_LEVEL: {{ .Values.logLevel | quote }}
+  WEB_DB_HOST: {{ .Values.db.host | quote }}
+  WEB_DB_PORT: {{ .Values.db.port | quote }}
+  WEB_DB_NAME: {{ .Values.db.name | quote }}
+  WEB_DB_USER: {{ .Values.db.user | quote }}

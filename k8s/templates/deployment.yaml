@@ -20,11 +20,11 @@ spec:
       labels:
         app: web-service
     spec:
-      imagePullSecrets: { { - toYaml .Values.imagePullSecrets | nindent 8 } }
+      imagePullSecrets: {{- toYaml .Values.imagePullSecrets | nindent 8 }}
       initContainers:
         - name: db-migrate
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
-          imagePullPolicy: { { .Values.image.pullPolicy } }
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
           envFrom:
             - configMapRef:
                 name: web-service-config
@@ -42,7 +42,7 @@ spec:
       containers:
         - name: web-service
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
-          imagePullPolicy: { { .Values.image.pullPolicy } }
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - containerPort: 8080
               protocol: TCP

@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 from sqlalchemy import text
 
-from app.core.database import get_engine
+from app.core.database import Engine
 
 router = APIRouter(tags=["健康检查"])
 
@@ -24,7 +24,7 @@ async def readiness() -> dict[str, str]:
     连续失败 3 次将该 Pod 从 Service 转发列表摘除，不接收新流量。
     """
     try:
-        engine = get_engine()
+        engine = Engine()
         async with engine.connect() as conn:
             await conn.execute(text("SELECT 1"))
         return {"status": "ok", "database": "connected"}

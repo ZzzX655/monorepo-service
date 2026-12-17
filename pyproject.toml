@@ -1,6 +1,6 @@
 [project]
 name = "duyi-service"
-version = "0.1.0"
+version = "0.1.2"
 description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.14"
@@ -28,7 +28,4 @@ markers = ["smoke: 标记为冒烟测试，验证核心流程是否正常"]
 
 
 [tool.test-runner]
-test_dirs = [
-    "apps/*/test",
-    "packages/*/test",
-]
+test_dirs = ["apps/*/test", "packages/*/test"]
